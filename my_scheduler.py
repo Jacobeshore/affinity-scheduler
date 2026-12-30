@@ -9,6 +9,7 @@ SENIORS = 3
 NEEDS_SENIOR = [6, 7]
 CHANCE_OUT = 0.2
 WEEKS = 12
+SENIORS_FIRST = True 
 
 # Hard rule: affinity can never override this
 def is_qualified(client, provider):
@@ -39,9 +40,11 @@ def pick_familiar(client, options, history):
 
 # Gives each client one provider for the week, if possible
 def schedule_week(working, history, picker):   
-    free = list(working)        # a copy, so the original doesn't change
-    order = list(NEEDS_SENIOR)  # client -> provider
-    schedule = {}
+    free = list(working)            # a copy, so the original doesn't change
+    order = []
+    if SENIORS_FIRST:
+        order = list(NEEDS_SENIOR)  
+    schedule = {}                   # client -> provider
 
     # Clients with the fewest options choose first
     for client in range(CLIENTS):
@@ -56,7 +59,7 @@ def schedule_week(working, history, picker):
                 options.append(provider)
         if not options:
             continue                              # nobody can see them this week
-        chosen = picker(client, options, history) # was: random.choice(options)
+        chosen = picker(client, options, history) 
         schedule[client] = chosen
         free.remove(chosen)                       # no double-booking
     return schedule
@@ -74,17 +77,29 @@ def run(picker):
             history[(client, provider)] += 1 # they met this week
     return history
 
-# Each row is a client, each number is sessions with providers 0 to 9
-history = run(pick_familiar)                          # test: pick_random or pick_familiar
-for client in range(CLIENTS):
-    counts = []
-    for provider in range(PROVIDERS):
-        counts.append(history[(client, provider)])
-    print("Client", client, counts)
+# Adds up one 12-week run: total sessions, and how many pairs ever met
+def score(history):
+    sessions = 0
+    pairs = 0
+    for count in history.values():
+        sessions += count
+        if count > 0:
+            pairs += 1
+    return sessions, pairs
 
 
+# Averages 1,000 runs, so one lucky run can't fool us
+def compare(name, picker):
+    total_sessions = 0
+    total_pairs = 0
+    for trial in range(1000):
+        sessions, pairs = score(run(picker))
+        total_sessions += sessions
+        total_pairs += pairs
+    filled = 100 * total_sessions / (1000 * CLIENTS * WEEKS)
+    faces = total_pairs / (1000 * CLIENTS)
+    print(name, "| sessions filled:", round(filled, 1), "% | providers per client:", round(faces, 1))
 
-     
-        
 
-
+compare("Random  ", pick_random)
+compare("Familiar", pick_familiar)
