@@ -24,7 +24,7 @@ Averages over thousands of simulated 12-week runs:
 | Who chooses first | Picker | Sessions filled | Different providers per client |
 |---|---|---|---|
 | Clients in number order | Random | 82% | 5.8 |
-| Clients in number order | Familiar | 82% | 2.1 |
+| Clients in number order | Familiar | 82% | 2.0 |
 | Clients who need a senior | Random | 94% | 5.5 |
 | Clients who need a senior | Familiar | 94% | 2.4 |
 
